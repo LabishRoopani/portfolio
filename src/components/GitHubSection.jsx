@@ -2,8 +2,12 @@ import React, { useEffect, useState } from 'react'
 import { FALLBACK_GITHUB_REPOS, PROFILE } from '../data/portfolioData'
 import { Icon } from './Icons'
 
-const CACHE_KEY = 'lr_github_repos_v1'
+const CACHE_KEY = 'lr_github_repos_v2'
 const CACHE_TTL_MS = 60 * 60 * 1000 // 1 hour
+
+const REPO_DESCRIPTIONS = {
+  portfolio: 'Personal software developer portfolio built with React and Vite, featuring project case studies and editorial theming.',
+}
 
 export default function GitHubSection() {
   const [repos, setRepos] = useState(FALLBACK_GITHUB_REPOS)
@@ -39,9 +43,8 @@ export default function GitHubSection() {
               name: r.name,
               description:
                 r.description ||
-                (r.name === 'portfolio'
-                  ? 'Personal software developer portfolio built with React and Vite.'
-                  : `${r.language || 'Software'} project repository on GitHub.`),
+                REPO_DESCRIPTIONS[r.name] ||
+                `${r.name.replace(/[-_]/g, ' ')} — ${r.language || 'Software'} project.`,
               language: r.language || 'Code',
               stargazers_count: r.stargazers_count || 0,
               forks_count: r.forks_count || 0,

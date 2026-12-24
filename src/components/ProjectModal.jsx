@@ -3,6 +3,7 @@ import { Icon } from './Icons'
 
 export default function ProjectModal({ project, onClose }) {
   const [slideIndex, setSlideIndex] = useState(0)
+  const modalRef = useRef(null)
   const closeBtnRef = useRef(null)
   const screens = project?.screenshots || []
 
@@ -15,7 +16,25 @@ export default function ProjectModal({ project, onClose }) {
     const prevFocus = document.activeElement
     closeBtnRef.current?.focus()
     const handleKey = (e) => {
-      if (e.key === 'Escape') onClose()
+      if (e.key === 'Escape') {
+        onClose()
+        return
+      }
+      if (e.key === 'Tab' && modalRef.current) {
+        const focusables = modalRef.current.querySelectorAll(
+          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+        )
+        if (focusables.length === 0) return
+        const first = focusables[0]
+        const last = focusables[focusables.length - 1]
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault()
+          last.focus()
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault()
+          first.focus()
+        }
+      }
       if (screens.length > 1) {
         if (e.key === 'ArrowLeft') {
           setSlideIndex((prev) => (prev === 0 ? screens.length - 1 : prev - 1))
@@ -43,7 +62,7 @@ export default function ProjectModal({ project, onClose }) {
       aria-labelledby="project-modal-title"
       onClick={onClose}
     >
-      <div className="case-modal" onClick={(e) => e.stopPropagation()}>
+      <div ref={modalRef} className="case-modal" onClick={(e) => e.stopPropagation()}>
         <div className="case-modal-header">
           <h3 id="project-modal-title">{project.title}</h3>
           <button ref={closeBtnRef} type="button" className="icon-btn" onClick={onClose} aria-label="Close case study">

@@ -61,14 +61,23 @@ export default function App() {
 
   useEffect(() => {
     if (!activeCert) return
+    const prevFocus = document.activeElement
+    const closeBtn = document.getElementById('cert-close-btn')
+    closeBtn?.focus()
     const onKey = (e) => {
-      if (e.key === 'Escape') setActiveCert(null)
+      if (e.key === 'Escape') {
+        setActiveCert(null)
+      } else if (e.key === 'Tab') {
+        e.preventDefault()
+        closeBtn?.focus()
+      }
     }
     window.addEventListener('keydown', onKey)
     document.body.style.overflow = 'hidden'
     return () => {
       window.removeEventListener('keydown', onKey)
       document.body.style.overflow = ''
+      if (prevFocus && typeof prevFocus.focus === 'function') prevFocus.focus()
     }
   }, [activeCert])
 
@@ -242,7 +251,12 @@ export default function App() {
                     onClick={() => setSelectedProject(project)}
                     aria-label={`View ${project.title} case study`}
                   >
-                    {project.thumbnail ? (
+                    {project.screenshots && project.screenshots.length >= 2 ? (
+                      <div className="work-thumb-pair">
+                        <img src={project.screenshots[0]} alt={`${project.title} screen 1`} loading="lazy" />
+                        <img src={project.screenshots[1]} alt={`${project.title} screen 2`} loading="lazy" />
+                      </div>
+                    ) : project.thumbnail ? (
                       <img src={project.thumbnail} alt={project.title} loading="lazy" />
                     ) : (
                       <div className="work-thumb-placeholder">{project.category}</div>
@@ -513,6 +527,7 @@ export default function App() {
             <div className="case-modal-header">
               <h3 id="cert-modal-title">{activeCert.name}</h3>
               <button
+                id="cert-close-btn"
                 type="button"
                 className="icon-btn"
                 onClick={() => setActiveCert(null)}
