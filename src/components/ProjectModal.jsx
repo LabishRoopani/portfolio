@@ -3,7 +3,19 @@ import { Icon } from './Icons'
 
 export default function ProjectModal({ project, onClose }) {
   const [slideIndex, setSlideIndex] = useState(0)
+  const [copiedLink, setCopiedLink] = useState(false)
   const screens = project?.screenshots || []
+
+  const copyProjectLink = async () => {
+    try {
+      const url = `${window.location.origin}/?project=${project.id}`
+      await navigator.clipboard.writeText(url)
+      setCopiedLink(true)
+      setTimeout(() => setCopiedLink(false), 2000)
+    } catch {
+      // ignore
+    }
+  }
 
   useEffect(() => {
     setSlideIndex(0)
@@ -145,6 +157,10 @@ export default function ProjectModal({ project, onClose }) {
             </div>
             <div className="case-links">
               <span className="status-pill">{project.status}</span>
+              <button type="button" className="btn btn-outline btn-sm" onClick={copyProjectLink}>
+                <Icon name={copiedLink ? 'check' : 'copy'} size={15} />
+                <span>{copiedLink ? 'Link Copied' : 'Share Link'}</span>
+              </button>
               {project.githubUrl && (
                 <a
                   href={project.githubUrl}

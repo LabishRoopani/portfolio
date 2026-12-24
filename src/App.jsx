@@ -17,6 +17,7 @@ import CommandPalette from './components/CommandPalette'
 import DevTerminal from './components/DevTerminal'
 import AskLabishAI from './components/AskLabishAI'
 import RecruiterView, { downloadVCard } from './components/RecruiterView'
+import ParticleBackground from './components/ParticleBackground'
 import './App.css'
 
 const NAV_ITEMS = [
@@ -60,7 +61,15 @@ export default function App() {
   })
 
   // Contact form state
-  const [form, setForm] = useState({ name: '', email: '', subject: '', message: '', _gotcha: '' })
+  const [form, setForm] = useState({
+    name: '',
+    email: '',
+    projectType: 'AI / Automation',
+    budget: '',
+    subject: '',
+    message: '',
+    _gotcha: '',
+  })
   const [formError, setFormError] = useState('')
   const [formStatus, setFormStatus] = useState('idle') // idle | sending | sent | error
 
@@ -95,6 +104,16 @@ export default function App() {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
+  // Auto-open project from ?project=<id>
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const pid = params.get('project')
+    if (pid) {
+      const found = PROJECTS.find((p) => p.id === pid)
+      if (found) setSelectedProject(found)
+    }
+  }, [])
+
   // Ctrl+K / Cmd+K for Command Palette
   useEffect(() => {
     const onKey = (e) => {
@@ -121,11 +140,12 @@ export default function App() {
     }
   }, [activeCert])
 
-  const categories = ['All', 'Featured', 'AI & Automation', 'Computer Vision', 'Mobile App', 'Game Dev']
+  const categories = ['All', 'Featured', 'Saved', 'AI & Automation', 'Computer Vision', 'Mobile App', 'Game Dev']
 
   const filteredProjects = useMemo(() => {
     let list = PROJECTS
     if (filter === 'Featured') list = list.filter((p) => p.featured)
+    else if (filter === 'Saved') list = list.filter((p) => bookmarks.includes(p.id))
     else if (filter !== 'All') list = list.filter((p) => p.category === filter)
 
     if (searchQuery.trim()) {
@@ -239,6 +259,24 @@ export default function App() {
           <div className="nav-actions">
             <button
               type="button"
+              className="btn btn-outline btn-sm nav-cmd-btn"
+              onClick={() => setCmdOpen(true)}
+              aria-label="Open Command Palette (Ctrl+K)"
+              title="Command Palette (Ctrl+K)"
+            >
+              <span>Ctrl+K</span>
+            </button>
+            <button
+              type="button"
+              className="theme-btn"
+              onClick={() => setTermOpen(true)}
+              aria-label="Open Developer Terminal"
+              title="Developer Terminal"
+            >
+              <Icon name="code" size={16} />
+            </button>
+            <button
+              type="button"
               className="btn btn-outline btn-sm"
               onClick={() => setRecruiterMode(true)}
               title="Switch to Recruiter Mode"
@@ -269,6 +307,7 @@ export default function App() {
       <main id="main-content">
         {/* Hero Section */}
         <section className="hero" id="hero">
+          <ParticleBackground />
           <div className="container hero-grid">
             <div className="hero-content">
               <div className="availability-pill">
@@ -276,10 +315,11 @@ export default function App() {
                 <span>{PROFILE.availability}</span>
               </div>
 
-              <h1 className="hero-title">{PROFILE.headline}</h1>
+              <h1 className="hero-name-gradient">{PROFILE.name}</h1>
+              <p className="hero-headline-sub">{PROFILE.headline}</p>
 
               <p className="hero-roles">
-                <strong>{PROFILE.name}</strong> — {PROFILE.roles.join(' · ')}
+                AI &amp; Mobile App Developer · Co-Founder of ClusterCrew
               </p>
 
               <p className="hero-intro">{PROFILE.intro}</p>
@@ -787,6 +827,37 @@ export default function App() {
                       />
                     </div>
 
+                    <div className="form-row-2">
+                      <div className="form-group">
+                        <label htmlFor="contact-type">Project Type</label>
+                        <select
+                          id="contact-type"
+                          value={form.projectType}
+                          onChange={(e) => setForm({ ...form, projectType: e.target.value })}
+                        >
+                          <option value="AI / Automation">AI / Automation</option>
+                          <option value="Mobile App (Flutter)">Mobile App (Flutter)</option>
+                          <option value="Full-Stack Web">Full-Stack Web</option>
+                          <option value="Internship / Full-Time">Internship / Full-Time</option>
+                          <option value="Other">Other</option>
+                        </select>
+                      </div>
+                      <div className="form-group">
+                        <label htmlFor="contact-budget">Budget Range (Optional)</label>
+                        <select
+                          id="contact-budget"
+                          value={form.budget}
+                          onChange={(e) => setForm({ ...form, budget: e.target.value })}
+                        >
+                          <option value="">Not specified</option>
+                          <option value="Under $500">Under $500</option>
+                          <option value="$500 - $1,500">$500 – $1,500</option>
+                          <option value="$1,500 - $5,000">$1,500 – $5,000</option>
+                          <option value="$5,000+">$5,000+</option>
+                        </select>
+                      </div>
+                    </div>
+
                     <div className="form-group">
                       <label htmlFor="contact-subject">Subject</label>
                       <input
@@ -884,6 +955,10 @@ export default function App() {
         isOpen={termOpen}
         onClose={() => setTermOpen(false)}
         onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+      />
+      <AskLabishAI
+        isOpen={aiOpen}
+        onToggle={() => setAiOpen((previous) => !previous)}
       />
 
       {/* Certificate Preview Modal */}
