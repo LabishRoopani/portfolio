@@ -13,6 +13,10 @@ import {
 import { Icon } from './components/Icons'
 import ProjectModal from './components/ProjectModal'
 import GitHubSection from './components/GitHubSection'
+import CommandPalette from './components/CommandPalette'
+import DevTerminal from './components/DevTerminal'
+import AskLabishAI from './components/AskLabishAI'
+import RecruiterView, { downloadVCard } from './components/RecruiterView'
 import './App.css'
 
 const NAV_ITEMS = [
@@ -41,6 +45,19 @@ export default function App() {
   const [selectedProject, setSelectedProject] = useState(null)
   const [activeCert, setActiveCert] = useState(null)
   const [copiedEmail, setCopiedEmail] = useState(false)
+  const [cmdOpen, setCmdOpen] = useState(false)
+  const [termOpen, setTermOpen] = useState(false)
+  const [aiOpen, setAiOpen] = useState(false)
+  const [recruiterMode, setRecruiterMode] = useState(false)
+  const [scrollProgress, setScrollProgress] = useState(0)
+  const [searchQuery, setSearchQuery] = useState('')
+  const [bookmarks, setBookmarks] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem('portfolio_bookmarks') || '[]')
+    } catch {
+      return []
+    }
+  })
 
   // Contact form state
   const [form, setForm] = useState({ name: '', email: '', subject: '', message: '', _gotcha: '' })
@@ -61,6 +78,8 @@ export default function App() {
       const y = window.scrollY
       setScrolled(y > 24)
       setShowTop(y > 500)
+      const docH = document.documentElement.scrollHeight - window.innerHeight
+      setScrollProgress(docH > 0 ? Math.min(100, (y / docH) * 100) : 0)
 
       const sections = ['hero', ...NAV_ITEMS.map((n) => n.id)]
       for (let i = sections.length - 1; i >= 0; i--) {
@@ -74,6 +93,18 @@ export default function App() {
     window.addEventListener('scroll', onScroll, { passive: true })
     onScroll()
     return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
+  // Ctrl+K / Cmd+K for Command Palette
+  useEffect(() => {
+    const onKey = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        setCmdOpen((o) => !o)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
   }, [])
 
   // Keyboard Escape for certificate modal
@@ -93,10 +124,33 @@ export default function App() {
   const categories = ['All', 'Featured', 'AI & Automation', 'Computer Vision', 'Mobile App', 'Game Dev']
 
   const filteredProjects = useMemo(() => {
-    if (filter === 'All') return PROJECTS
-    if (filter === 'Featured') return PROJECTS.filter((p) => p.featured)
-    return PROJECTS.filter((p) => p.category === filter)
-  }, [filter])
+    let list = PROJECTS
+    if (filter === 'Featured') list = list.filter((p) => p.featured)
+    else if (filter !== 'All') list = list.filter((p) => p.category === filter)
+
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase()
+      list = list.filter(
+        (p) =>
+          p.title.toLowerCase().includes(q) ||
+          p.shortDesc.toLowerCase().includes(q) ||
+          p.tech.some((t) => t.toLowerCase().includes(q))
+      )
+    }
+    return list
+  }, [filter, searchQuery])
+
+  const toggleBookmark = (id) => {
+    setBookmarks((prev) => {
+      const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+      try {
+        localStorage.setItem('portfolio_bookmarks', JSON.stringify(next))
+      } catch {
+        // ignore
+      }
+      return next
+    })
+  }
 
   const handleCopyEmail = async () => {
     try {
@@ -147,8 +201,13 @@ export default function App() {
     }
   }
 
+  if (recruiterMode) {
+    return <RecruiterView onExit={() => setRecruiterMode(false)} />
+  }
+
   return (
     <div className="app-shell">
+      <div className="scroll-progress" style={{ width: `${scrollProgress}%` }} aria-hidden="true" />
       <a href="#main-content" className="skip-link">
         Skip to main content
       </a>
@@ -180,6 +239,14 @@ export default function App() {
           <div className="nav-actions">
             <button
               type="button"
+              className="btn btn-outline btn-sm"
+              onClick={() => setRecruiterMode(true)}
+              title="Switch to Recruiter Mode"
+            >
+              Recruiter View
+            </button>
+            <button
+              type="button"
               className="theme-btn"
               onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
               aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
@@ -202,7 +269,6 @@ export default function App() {
       <main id="main-content">
         {/* Hero Section */}
         <section className="hero" id="hero">
-          <div className="hero-bg-grid" aria-hidden="true" />
           <div className="container hero-grid">
             <div className="hero-content">
               <div className="availability-pill">
@@ -312,19 +378,29 @@ export default function App() {
               </div>
             </div>
 
-            <div className="filter-bar" role="tablist" aria-label="Filter projects by category">
-              {categories.map((cat) => (
-                <button
-                  key={cat}
-                  type="button"
-                  role="tab"
-                  aria-selected={filter === cat}
-                  className={`filter-pill ${filter === cat ? 'active' : ''}`}
-                  onClick={() => setFilter(cat)}
-                >
-                  {cat}
-                </button>
-              ))}
+            <div className="projects-controls">
+              <div className="filter-bar" role="tablist" aria-label="Filter projects by category">
+                {categories.map((cat) => (
+                  <button
+                    key={cat}
+                    type="button"
+                    role="tab"
+                    aria-selected={filter === cat}
+                    className={`filter-pill ${filter === cat ? 'active' : ''}`}
+                    onClick={() => setFilter(cat)}
+                  >
+                    {cat}
+                  </button>
+                ))}
+              </div>
+              <input
+                type="search"
+                className="project-search"
+                placeholder="Search projects or tech..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                aria-label="Search projects"
+              />
             </div>
 
             <div className="projects-grid">
@@ -380,11 +456,15 @@ export default function App() {
                         <span>View Case Study</span>
                         <Icon name="arrow-up-right" size={15} />
                       </button>
-                      {project.screenshots.length > 0 && (
-                        <span className="screens-count">
-                          {project.screenshots.length} screens
-                        </span>
-                      )}
+                      <button
+                        type="button"
+                        className={`bookmark-btn ${bookmarks.includes(project.id) ? 'saved' : ''}`}
+                        onClick={() => toggleBookmark(project.id)}
+                        aria-label={bookmarks.includes(project.id) ? 'Remove bookmark' : 'Bookmark project'}
+                      >
+                        <Icon name="star" size={13} />
+                        <span>{bookmarks.includes(project.id) ? 'Saved' : 'Save'}</span>
+                      </button>
                     </div>
                   </div>
                 </article>
@@ -640,6 +720,18 @@ export default function App() {
                     </div>
                     <Icon name="arrow-up-right" size={18} />
                   </a>
+
+                  <button
+                    type="button"
+                    className="contact-row link-row"
+                    onClick={downloadVCard}
+                  >
+                    <div style={{ textAlign: 'left' }}>
+                      <span className="contact-label">Contact Card</span>
+                      <span className="contact-val">Download vCard (.vcf)</span>
+                    </div>
+                    <Icon name="download" size={18} />
+                  </button>
                 </div>
               </div>
 
@@ -777,6 +869,22 @@ export default function App() {
 
       {/* Project Case Study Modal */}
       <ProjectModal project={selectedProject} onClose={() => setSelectedProject(null)} />
+
+      {/* Command Palette, Developer Terminal & Ask Labish AI */}
+      <CommandPalette
+        isOpen={cmdOpen}
+        onClose={() => setCmdOpen(false)}
+        onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+        onOpenTerminal={() => setTermOpen(true)}
+        onOpenAI={() => setAiOpen(true)}
+        onToggleRecruiter={() => setRecruiterMode((r) => !r)}
+        onSelectProject={(p) => setSelectedProject(p)}
+      />
+      <DevTerminal
+        isOpen={termOpen}
+        onClose={() => setTermOpen(false)}
+        onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+      />
 
       {/* Certificate Preview Modal */}
       {activeCert && (
