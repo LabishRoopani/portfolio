@@ -32,14 +32,21 @@ export default function GitHubSection() {
         if (!res.ok) throw new Error('GitHub API unavailable')
         const data = await res.json()
         if (Array.isArray(data) && data.length > 0 && active) {
-          const cleaned = data.slice(0, 6).map((r) => ({
-            name: r.name,
-            description: r.description || 'Public software repository on GitHub.',
-            language: r.language || 'Code',
-            stargazers_count: r.stargazers_count || 0,
-            forks_count: r.forks_count || 0,
-            html_url: r.html_url,
-          }))
+          const cleaned = data
+            .filter((r) => !r.fork)
+            .slice(0, 4)
+            .map((r) => ({
+              name: r.name,
+              description:
+                r.description ||
+                (r.name === 'portfolio'
+                  ? 'Personal software developer portfolio built with React and Vite.'
+                  : `${r.language || 'Software'} project repository on GitHub.`),
+              language: r.language || 'Code',
+              stargazers_count: r.stargazers_count || 0,
+              forks_count: r.forks_count || 0,
+              html_url: r.html_url,
+            }))
           setRepos(cleaned)
           localStorage.setItem(CACHE_KEY, JSON.stringify({ timestamp: Date.now(), data: cleaned }))
         }
@@ -102,14 +109,18 @@ export default function GitHubSection() {
                     {repo.language}
                   </span>
                 )}
-                <span className="github-stat" aria-label={`${repo.stargazers_count} stars`}>
-                  <Icon name="star" size={14} />
-                  {repo.stargazers_count}
-                </span>
-                <span className="github-stat" aria-label={`${repo.forks_count} forks`}>
-                  <Icon name="fork" size={14} />
-                  {repo.forks_count}
-                </span>
+                {repo.stargazers_count > 0 && (
+                  <span className="github-stat" aria-label={`${repo.stargazers_count} stars`}>
+                    <Icon name="star" size={14} />
+                    {repo.stargazers_count}
+                  </span>
+                )}
+                {repo.forks_count > 0 && (
+                  <span className="github-stat" aria-label={`${repo.forks_count} forks`}>
+                    <Icon name="fork" size={14} />
+                    {repo.forks_count}
+                  </span>
+                )}
               </div>
             </a>
           ))}

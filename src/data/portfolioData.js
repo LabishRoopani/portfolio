@@ -68,7 +68,7 @@ export const PROJECTS = [
     category: 'Computer Vision',
     featured: true,
     status: 'Completed',
-    thumbnail: '/sdc-1.png',
+    thumbnail: '/sdc-2.png',
     shortDesc:
       'ML-based facial recognition security system integrated with a Flutter mobile app for real-time monitoring and push notifications.',
     problem:

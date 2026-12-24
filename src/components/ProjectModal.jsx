@@ -1,8 +1,9 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { Icon } from './Icons'
 
 export default function ProjectModal({ project, onClose }) {
   const [slideIndex, setSlideIndex] = useState(0)
+  const closeBtnRef = useRef(null)
   const screens = project?.screenshots || []
 
   useEffect(() => {
@@ -11,6 +12,8 @@ export default function ProjectModal({ project, onClose }) {
 
   useEffect(() => {
     if (!project) return
+    const prevFocus = document.activeElement
+    closeBtnRef.current?.focus()
     const handleKey = (e) => {
       if (e.key === 'Escape') onClose()
       if (screens.length > 1) {
@@ -26,6 +29,7 @@ export default function ProjectModal({ project, onClose }) {
     return () => {
       window.removeEventListener('keydown', handleKey)
       document.body.style.overflow = ''
+      if (prevFocus && typeof prevFocus.focus === 'function') prevFocus.focus()
     }
   }, [project, screens.length, onClose])
 
@@ -42,7 +46,7 @@ export default function ProjectModal({ project, onClose }) {
       <div className="case-modal" onClick={(e) => e.stopPropagation()}>
         <div className="case-modal-header">
           <h3 id="project-modal-title">{project.title}</h3>
-          <button type="button" className="icon-btn" onClick={onClose} aria-label="Close case study">
+          <button ref={closeBtnRef} type="button" className="icon-btn" onClick={onClose} aria-label="Close case study">
             <Icon name="x" size={18} />
           </button>
         </div>
