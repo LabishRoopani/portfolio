@@ -20,13 +20,19 @@ const NAV_ITEMS = [
 
 const SKILL_GROUPS = [
   { title: 'Languages', items: 'Python, Dart, Java, C++, JavaScript, C#' },
-  { title: 'Frameworks', items: 'Flutter, React, React Native, Vite' },
+  { title: 'Frameworks', items: 'Flutter, React, React Native' },
   { title: 'AI & Computer Vision', items: 'OpenCV, MediaPipe, Prompt Engineering, NLP, AI API Integration' },
   { title: 'Databases', items: 'Firebase Realtime DB, Cloud Firestore, MySQL, PostgreSQL' },
-  { title: 'Tools & Platforms', items: 'Git, GitHub, VS Code, Android Studio, Vercel, Unity' },
+  { title: 'Tools & Platforms', items: 'Git, GitHub, Vite, VS Code, Android Studio, Vercel, Unity' },
 ]
 
+function previewImage(project, position) {
+  const index = project.preview?.[position] ?? position
+  return '/previews' + project.screenshots[index].replace(/\.png$/, '.webp')
+}
+
 export default function App() {
+  const background = React.useRef(null)
   const [theme, setTheme] = useState(() => {
     try {
       return localStorage.getItem('portfolio_theme') || 'light'
@@ -35,10 +41,28 @@ export default function App() {
     }
   })
   const [menuOpen, setMenuOpen] = useState(false)
+  useEffect(() => {
+    if (!menuOpen) return
+    function closeMenu(event) {
+      if (event.key === 'Escape') {
+        setMenuOpen(false)
+        document.querySelector('.menu-toggle')?.focus()
+      }
+    }
+    window.addEventListener('keydown', closeMenu)
+    return () => window.removeEventListener('keydown', closeMenu)
+  }, [menuOpen])
   const [scrolled, setScrolled] = useState(false)
   const [showAllProjects, setShowAllProjects] = useState(false)
   const [selectedProject, setSelectedProject] = useState(null)
   const [activeCert, setActiveCert] = useState(null)
+
+  useEffect(() => {
+    const page = background.current
+    if (!selectedProject && !activeCert) return
+    page.inert = true
+    return () => { page.inert = false }
+  }, [selectedProject, activeCert])
 
   const [form, setForm] = useState({ name: '', email: '', message: '', _gotcha: '' })
   const [formError, setFormError] = useState('')
@@ -77,15 +101,17 @@ export default function App() {
     return () => {
       window.removeEventListener('keydown', onKey)
       document.body.style.overflow = ''
-      if (prevFocus && typeof prevFocus.focus === 'function') prevFocus.focus()
+      if (prevFocus && typeof prevFocus.focus === 'function') queueMicrotask(() => prevFocus.focus())
     }
   }, [activeCert])
 
-  const featuredProjects = PROJECTS.slice(0, 6)
+  const featuredProjects = PROJECTS.filter(project => project.thumbnail)
   const displayedProjects = showAllProjects ? PROJECTS : featuredProjects
 
   const handleContactSubmit = async (e) => {
     e.preventDefault()
+    if (formStatus === 'sending' || formStatus === 'sent') return
+    setFormStatus('idle')
     setFormError('')
     if (form._gotcha) return
 
@@ -122,6 +148,7 @@ export default function App() {
 
   return (
     <div className="app-shell">
+      <div ref={background}>
       <a href="#main-content" className="skip-link">
         Skip to main content
       </a>
@@ -129,7 +156,7 @@ export default function App() {
       <header className={`navbar ${scrolled ? 'scrolled' : ''}`}>
         <div className="container nav-inner">
           <a href="#hero" className="brand">
-            <img src="/logo.png" alt="LR logo" className="brand-logo" width="28" height="28" />
+            <img src="/brand.webp" alt="LR logo" className="brand-logo" width="28" height="28" />
             <span>Labish Roopani</span>
           </a>
 
@@ -176,9 +203,7 @@ export default function App() {
               <h1 className="hero-name">Labish Roopani</h1>
               <p className="hero-role">Software Developer &amp; Co-Founder at ClusterCrew</p>
               <p className="hero-intro">
-                I build mobile applications, automation tools and AI-powered software. I&apos;m
-                currently studying Computer Science at Sukkur IBA University and working on projects
-                at ClusterCrew.
+                I build Flutter apps and Python tools for everyday tasks, from tracking tailoring orders to updating spreadsheets in plain English.
               </p>
 
               <div className="hero-actions">
@@ -203,7 +228,7 @@ export default function App() {
 
             <div className="hero-photo-wrap">
               <img
-                src={PROFILE.profileImage}
+                src="/portrait.webp" fetchPriority="high"
                 alt="Labish Roopani"
                 className="hero-photo"
                 width="280"
@@ -227,9 +252,7 @@ export default function App() {
                 applications backed by Firebase and SQL databases.
               </p>
               <p>
-                Alongside my studies, I&apos;ve delivered 6+ freelance software applications for
-                clients and co-founded ClusterCrew, where we build custom mobile and web software
-                for small businesses and startups.
+                I also work with freelance clients. At ClusterCrew, I help small businesses turn their day-to-day processes into mobile and web applications.
               </p>
             </div>
           </div>
@@ -244,7 +267,8 @@ export default function App() {
 
             <div className="work-list">
               {displayedProjects.map((project) => (
-                <article className="work-item" key={project.id}>
+                <article className={project.thumbnail ? 'work-item' : 'work-item text-only'} key={project.id}>
+                  {project.thumbnail && (
                   <button
                     type="button"
                     className="work-thumb"
@@ -253,15 +277,15 @@ export default function App() {
                   >
                     {project.screenshots && project.screenshots.length >= 2 ? (
                       <div className="work-thumb-pair">
-                        <img src={project.screenshots[0]} alt={`${project.title} screen 1`} loading="lazy" />
-                        <img src={project.screenshots[1]} alt={`${project.title} screen 2`} loading="lazy" />
+                        <img src={previewImage(project, 0)} alt={`${project.title} preview 1`} loading="lazy" />
+                        <img src={previewImage(project, 1)} alt={`${project.title} preview 2`} loading="lazy" />
                       </div>
-                    ) : project.thumbnail ? (
-                      <img src={project.thumbnail} alt={project.title} loading="lazy" />
                     ) : (
-                      <div className="work-thumb-placeholder">{project.category}</div>
+                      <img src={project.thumbnail} alt={project.title} loading="lazy" />
+
                     )}
                   </button>
+                  )}
 
                   <div className="work-info">
                     <h3>{project.title}</h3>
@@ -292,7 +316,7 @@ export default function App() {
               ))}
             </div>
 
-            {PROJECTS.length > 6 && (
+            {PROJECTS.length > featuredProjects.length && (
               <div className="more-work-toggle">
                 <button
                   type="button"
@@ -386,6 +410,7 @@ export default function App() {
                     <button
                       type="button"
                       className="text-link"
+                      aria-label={`View ${cert.name}`}
                       onClick={() => setActiveCert(cert)}
                     >
                       View
@@ -444,7 +469,7 @@ export default function App() {
                     <div className="form-group">
                       <label htmlFor="c-name">Name</label>
                       <input
-                        id="c-name"
+                        id="c-name" name="name" maxLength={100}
                         type="text"
                         value={form.name}
                         onChange={(e) => setForm({ ...form, name: e.target.value })}
@@ -454,7 +479,7 @@ export default function App() {
                     <div className="form-group">
                       <label htmlFor="c-email">Email</label>
                       <input
-                        id="c-email"
+                        id="c-email" name="email" maxLength={254}
                         type="email"
                         value={form.email}
                         onChange={(e) => setForm({ ...form, email: e.target.value })}
@@ -464,7 +489,7 @@ export default function App() {
                     <div className="form-group">
                       <label htmlFor="c-message">Message</label>
                       <textarea
-                        id="c-message"
+                        id="c-message" name="message" maxLength={4000}
                         rows="4"
                         value={form.message}
                         onChange={(e) => setForm({ ...form, message: e.target.value })}
@@ -513,6 +538,7 @@ export default function App() {
         </div>
       </footer>
 
+      </div>
       <ProjectModal project={selectedProject} onClose={() => setSelectedProject(null)} />
 
       {activeCert && (

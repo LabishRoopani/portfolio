@@ -48,7 +48,7 @@ export default function ProjectModal({ project, onClose }) {
     return () => {
       window.removeEventListener('keydown', handleKey)
       document.body.style.overflow = ''
-      if (prevFocus && typeof prevFocus.focus === 'function') prevFocus.focus()
+      if (prevFocus && typeof prevFocus.focus === 'function') queueMicrotask(() => prevFocus.focus())
     }
   }, [project, screens.length, onClose])
 

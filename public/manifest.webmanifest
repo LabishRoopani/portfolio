@@ -1,19 +1,14 @@
 {
-  "name": "Labish Roopani — Software & AI Developer Portfolio",
+  "name": "Labish Roopani | Software Developer",
   "short_name": "Labish Roopani",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0b1120",
-  "theme_color": "#38bdf8",
+  "background_color": "#faf9f6",
+  "theme_color": "#faf9f6",
   "icons": [
     {
       "src": "/logo.png",
-      "sizes": "192x192",
-      "type": "image/png"
-    },
-    {
-      "src": "/logo.png",
-      "sizes": "512x512",
+      "sizes": "1024x1024",
       "type": "image/png"
     }
   ]

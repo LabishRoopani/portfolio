@@ -1,14 +1,5 @@
 export const PROFILE = {
   name: 'Labish Roopani',
-  headline: 'Building Intelligent Software for Real-World Problems.',
-  roles: [
-    'AI & Mobile App Developer',
-    'Software Developer',
-    'Co-Founder of ClusterCrew',
-  ],
-  intro:
-    'Computer Science student at Sukkur IBA University crafting production-ready AI systems, cross-platform mobile applications, and full-stack software solutions.',
-  availability: 'Available for Internships & Freelance Projects',
   email: 'labeshroopani@gmail.com',
   phone: '+92 309 398 9404',
   location: 'Hyderabad, Sindh, Pakistan',
@@ -20,21 +11,6 @@ export const PROFILE = {
   profileImage: '/profile.jpg',
 }
 
-export const ABOUT = {
-  paragraphs: [
-    'I am a Computer Science undergraduate at Sukkur IBA University (Aug 2023 – Present) focused on engineering practical, intelligent software. My journey began with core programming in Java, C++, and Python, and quickly evolved into building end-to-end applications that solve everyday operational and user problems.',
-    'On the Artificial Intelligence and Automation front, I specialize in Python-based AI workflows, natural language processing, prompt engineering, and computer vision using OpenCV and MediaPipe. During my AI Development & Automation Internship at iHunar Private Limited, I built automated AI pipelines and integrated intelligent APIs into production workflows.',
-    'In mobile and full-stack development, I build cross-platform applications with Flutter, Dart, Firebase, and React, alongside relational and real-time databases like MySQL and PostgreSQL. Beyond client freelancing—where I have delivered 6+ custom applications—I am the Co-Founder of ClusterCrew, a software development initiative dedicated to building scalable digital products for startups and businesses.',
-    'My long-term goal is to grow as a Software & AI Engineer, contributing to high-impact teams building intelligent, reliable, and user-centric technology.',
-  ],
-  highlights: [
-    { label: 'Focus', value: 'AI, Mobile & Full-Stack' },
-    { label: 'Venture', value: 'Co-Founder, ClusterCrew' },
-    { label: 'Education', value: 'BS CS, Sukkur IBA University' },
-    { label: 'Location', value: 'Hyderabad, Pakistan' },
-  ],
-}
-
 export const PROJECTS = [
   {
     id: 'aura',
@@ -44,7 +20,7 @@ export const PROJECTS = [
     status: 'Completed',
     thumbnail: '/aura-1.png',
     shortDesc:
-      'Mental health and daily mood-tracking mobile application with interactive logging, streaks, and visual well-being analytics.',
+      'A private mood journal for recording daily check-ins, adding notes and reviewing patterns over time.',
     problem:
       'Users looking to build consistent mental wellness habits often abandon journaling apps that feel cluttered or lack actionable visual feedback on mood patterns.',
     solution:
@@ -69,6 +45,7 @@ export const PROJECTS = [
     featured: true,
     status: 'Completed',
     thumbnail: '/sdc-2.png',
+    preview: [7, 9],
     shortDesc:
       'ML-based facial recognition security system integrated with a Flutter mobile app for real-time monitoring and push notifications.',
     problem:
@@ -98,6 +75,7 @@ export const PROJECTS = [
     featured: true,
     status: 'Completed',
     thumbnail: '/ae-1.png',
+    preview: [1, 3],
     shortDesc:
       'Natural-language AI assistant for managing Excel spreadsheets—supporting dynamic add, update, delete, and search operations.',
     problem:
@@ -124,8 +102,9 @@ export const PROJECTS = [
     featured: false,
     status: 'Completed',
     thumbnail: '/tms-1.png',
+    preview: [2, 4],
     shortDesc:
-      'Freelance Flutter + Firebase application for tailoring businesses to manage customer measurements, orders, and delivery schedules.',
+      'I built this app for a tailor to keep customer measurements, orders and delivery dates together.',
     problem:
       'Local tailoring shops relied on paper registers for customer measurements and order tracking, leading to lost records and missed deadlines.',
     solution:
@@ -150,8 +129,9 @@ export const PROJECTS = [
     featured: false,
     status: 'Completed',
     thumbnail: '/hsp-1.png',
+    preview: [1, 2],
     shortDesc:
-      'Real-time stress detection mobile application analyzing hand motion and gestures using machine learning with local history tracking.',
+      'An experimental app that uses hand movements to estimate stress and shows past sessions on the device.',
     problem:
       'Monitoring physical stress indicators through accessible mobile hardware without specialized wearables remains challenging.',
     solution:
@@ -246,49 +226,6 @@ export const PROJECTS = [
   },
 ]
 
-export const SKILL_CATEGORIES = [
-  {
-    title: 'Programming Languages',
-    icon: 'code',
-    skills: ['Python', 'Dart', 'Java', 'C++', 'JavaScript', 'C#'],
-  },
-  {
-    title: 'Artificial Intelligence & ML',
-    icon: 'cpu',
-    skills: ['OpenCV', 'MediaPipe', 'Prompt Engineering', 'NLP', 'AI API Integration', 'PyAutoGUI'],
-  },
-  {
-    title: 'Mobile Development',
-    icon: 'smartphone',
-    skills: ['Flutter', 'React Native', 'Android Studio', 'Cross-Platform UI/UX'],
-  },
-  {
-    title: 'Frontend Development',
-    icon: 'globe',
-    skills: ['React', 'HTML5', 'CSS3', 'Responsive Design', 'Figma'],
-  },
-  {
-    title: 'Backend Development',
-    icon: 'server',
-    skills: ['Python Scripting', 'REST APIs', 'Firebase Auth & Functions', 'Automation Pipelines'],
-  },
-  {
-    title: 'Databases',
-    icon: 'database',
-    skills: ['Firebase Realtime DB', 'Cloud Firestore', 'MySQL', 'PostgreSQL', 'Local DB'],
-  },
-  {
-    title: 'Cloud & Deployment',
-    icon: 'cloud',
-    skills: ['Vercel', 'Firebase Hosting', 'GitHub Pages'],
-  },
-  {
-    title: 'Development Tools',
-    icon: 'wrench',
-    skills: ['Git', 'GitHub', 'VS Code', 'Jupyter Notebook', 'Unity'],
-  },
-]
-
 export const EXPERIENCE = [
   {
     role: 'Co-Founder & Software Developer',
@@ -314,7 +251,7 @@ export const EXPERIENCE = [
     highlights: [
       'Built automated AI workflows and integrated intelligent AI APIs into Python applications.',
       'Applied prompt engineering techniques to optimize system responses and data processing.',
-      'Delivered assigned technical tasks with professionalism and strong attention to reliability.',
+      'Used Python scripts to automate repetitive processing steps.',
     ],
     tech: ['Python', 'AI APIs', 'Prompt Engineering', 'Automation'],
   },
@@ -331,60 +268,6 @@ export const EXPERIENCE = [
       'Handled system optimization, API integration, and post-launch maintenance.',
     ],
     tech: ['Flutter', 'Dart', 'Firebase', 'React', 'Python'],
-  },
-]
-
-export const CLUSTERCREW = {
-  name: 'ClusterCrew',
-  tagline: 'Engineering Scalable Digital Products for Startups & Businesses',
-  description:
-    'ClusterCrew is a software development collective I co-founded to bridge the gap between ambitious ideas and production-grade software. We partner with founders, SMEs, and organizations to design, build, and launch reliable mobile apps, web platforms, and AI automation systems.',
-  pillars: [
-    {
-      title: 'Product-First Engineering',
-      desc: 'We focus on clean architecture, maintainable code, and intuitive user experiences rather than quick hacks.',
-    },
-    {
-      title: 'AI & Automation Ready',
-      desc: 'Integrating modern AI APIs and workflow automation directly into business operations.',
-    },
-    {
-      title: 'End-to-End Delivery',
-      desc: 'From Figma wireframes and database schema design to cloud deployment and post-launch support.',
-    },
-  ],
-}
-
-export const SERVICES = [
-  {
-    icon: 'cpu',
-    title: 'AI Solutions & Automation',
-    desc: 'Custom Python automation scripts, NLP assistants, computer vision pipelines, and AI API integrations.',
-  },
-  {
-    icon: 'smartphone',
-    title: 'Mobile App Development',
-    desc: 'Cross-platform iOS and Android applications built with Flutter and React Native with smooth, native-feel UI.',
-  },
-  {
-    icon: 'globe',
-    title: 'Full-Stack Web Development',
-    desc: 'Modern, responsive, SEO-friendly web applications using React, Vite, and cloud-native backends.',
-  },
-  {
-    icon: 'server',
-    title: 'API & Backend Integration',
-    desc: 'Reliable REST API integration, third-party service connections, and Firebase cloud architectures.',
-  },
-  {
-    icon: 'database',
-    title: 'Database Management',
-    desc: 'Structured schema design and optimization across MySQL, PostgreSQL, Firebase Realtime DB, and Firestore.',
-  },
-  {
-    icon: 'layers',
-    title: 'Custom Software Development',
-    desc: 'Tailored business management tools, dashboards, and operational software built around your exact workflow.',
   },
 ]
 
@@ -451,16 +334,5 @@ export const CERTIFICATIONS = [
     date: 'Feb 2024',
     image: '/cert-java.png',
     verifyUrl: null,
-  },
-]
-
-export const FALLBACK_GITHUB_REPOS = [
-  {
-    name: 'portfolio',
-    description: 'Personal developer portfolio built with React and Vite showcasing AI, Mobile, and Full-Stack projects.',
-    language: 'JavaScript',
-    stargazers_count: 0,
-    forks_count: 0,
-    html_url: 'https://github.com/LabishRoopani/portfolio',
   },
 ]
